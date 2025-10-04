@@ -1,0 +1,160 @@
+<div class="temperature-analysis-container">
+  <header class="analysis-header-top">
+    <h1>🌡️ Análisis de Temperatura por Rangos</h1>
+    <div class="header-buttons">
+      <button class="reload-btn" (click)="reloadData()" title="Recargar datos">
+        🔄 Recargar
+      </button>
+      <button class="dashboard-btn" (click)="goToDashboard()">
+        📊 Dashboard
+      </button>
+      <button class="home-btn" (click)="goToHome()">🏠 Inicio</button>
+    </div>
+  </header>
+
+  <!-- Summary Stats -->
+  <div class="summary-stats">
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-content">
+        <h3>Total de Registros</h3>
+        <p class="stat-value">{{ getTotalRecords() }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">❄️</div>
+      <div class="stat-content">
+        <h3>Temperaturas Bajas</h3>
+        <p class="stat-value">{{ getLowTempCount() }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <h3>Temperaturas Normales</h3>
+        <p class="stat-value">{{ getNormalTempCount() }}</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-content">
+        <h3>Temperaturas Altas</h3>
+        <p class="stat-value">{{ getHighTempCount() }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Temperature Range Configuration -->
+  <div class="range-configuration">
+    <h2>Configuración de Rangos</h2>
+    <div class="range-inputs">
+      <div class="input-group">
+        <label>Temperatura Mínima:</label>
+        <input 
+          type="number" 
+          [(ngModel)]="tempRangeMin" 
+          (change)="analyzeTemperatures()"
+          class="temp-input"
+          placeholder="20">
+        <span>°C</span>
+      </div>
+      <div class="input-group">
+        <label>Temperatura Máxima:</label>
+        <input 
+          type="number" 
+          [(ngModel)]="tempRangeMax" 
+          (change)="analyzeTemperatures()"
+          class="temp-input"
+          placeholder="30">
+        <span>°C</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Temperature Columns -->
+  <div class="temperature-columns">
+    <!-- Temperaturas Bajas -->
+    <div class="temp-column cold">
+      <div class="column-header">
+        <h3>❄️ Temperaturas Bajas</h3>
+        <p class="range-label">< {{ tempRangeMin }}°C</p>
+      </div>
+      <div class="column-stats">
+        <div class="stat-item">
+          <span class="stat-label">Total:</span>
+          <span class="stat-number">{{ getLowTempCount() }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Promedio:</span>
+          <span class="stat-number">{{ getLowTempAverage() | number:'1.1-1' }}°C</span>
+        </div>
+      </div>
+      <div class="temp-list">
+        <div *ngFor="let data of getLowTempData()" class="temp-item">
+          <span class="temp-id">ID: {{ data.id }}</span>
+          <span class="temp-value cold-value">{{ data.temperatura }}°C</span>
+          <span class="temp-date">{{ data.fecha | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div *ngIf="getLowTempCount() === 0" class="empty-message">
+          No hay registros
+        </div>
+      </div>
+    </div>
+
+    <!-- Temperaturas Normales -->
+    <div class="temp-column normal">
+      <div class="column-header">
+        <h3>✅ Temperaturas Normales</h3>
+        <p class="range-label">{{ tempRangeMin }}°C - {{ tempRangeMax }}°C</p>
+      </div>
+      <div class="column-stats">
+        <div class="stat-item">
+          <span class="stat-label">Total:</span>
+          <span class="stat-number">{{ getNormalTempCount() }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Promedio:</span>
+          <span class="stat-number">{{ getNormalTempAverage() | number:'1.1-1' }}°C</span>
+        </div>
+      </div>
+      <div class="temp-list">
+        <div *ngFor="let data of getNormalTempData()" class="temp-item">
+          <span class="temp-id">ID: {{ data.id }}</span>
+          <span class="temp-value normal-value">{{ data.temperatura }}°C</span>
+          <span class="temp-date">{{ data.fecha | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div *ngIf="getNormalTempCount() === 0" class="empty-message">
+          No hay registros
+        </div>
+      </div>
+    </div>
+
+    <!-- Temperaturas Altas -->
+    <div class="temp-column hot">
+      <div class="column-header">
+        <h3>🔥 Temperaturas Altas</h3>
+        <p class="range-label">> {{ tempRangeMax }}°C</p>
+      </div>
+      <div class="column-stats">
+        <div class="stat-item">
+          <span class="stat-label">Total:</span>
+          <span class="stat-number">{{ getHighTempCount() }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Promedio:</span>
+          <span class="stat-number">{{ getHighTempAverage() | number:'1.1-1' }}°C</span>
+        </div>
+      </div>
+      <div class="temp-list">
+        <div *ngFor="let data of getHighTempData()" class="temp-item">
+          <span class="temp-id">ID: {{ data.id }}</span>
+          <span class="temp-value hot-value">{{ data.temperatura }}°C</span>
+          <span class="temp-date">{{ data.fecha | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div *ngIf="getHighTempCount() === 0" class="empty-message">
+          No hay registros
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,139 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <h1>Dashboard Climático</h1>
+    <div class="header-buttons">
+      <button class="reload-btn" (click)="reloadData()" title="Recargar datos">
+        🔄 Recargar
+      </button>
+      <button class="home-btn" (click)="goToHome()">🏠 Inicio</button>
+    </div>
+  </header>
+
+  <!-- Navigation to Temperature Analysis -->
+  <div class="analysis-navigation">
+    <h2>Análisis Avanzado</h2>
+    <p>Para análisis detallado de temperaturas por rangos, utiliza la herramienta especializada:</p>
+    <button class="analysis-btn" (click)="goToTemperatureAnalysis()">
+      🌡️ Análisis de Temperatura por Rangos
+      <span class="arrow">→</span>
+    </button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">🌡️</div>
+      <div class="stat-content">
+        <h3>Temperatura Promedio</h3>
+        <p class="stat-value">{{ getAverageTemperature() | number:'1.1-1' }}°C</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💧</div>
+      <div class="stat-content">
+        <h3>Humedad Promedio</h3>
+        <p class="stat-value">{{ getAverageHumidity() | number:'1.0-0' }}%</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🌪️</div>
+      <div class="stat-content">
+        <h3>Presión Promedio</h3>
+        <p class="stat-value">{{ getAveragePressure() | number:'1.1-1' }} hPa</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-content">
+        <h3>Total de Registros</h3>
+        <p class="stat-value">{{ getTotalRecords() }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <div class="table-header">
+      <h2>Datos Climáticos</h2>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="climate-table">
+        <thead>
+          <tr>
+            <th (click)="sort('id')" class="sortable">
+              ID 
+              <span class="sort-arrow" [class.active]="sortField === 'id'">
+                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+            <th (click)="sort('temperatura')" class="sortable">
+              Temperatura (°C)
+              <span class="sort-arrow" [class.active]="sortField === 'temperatura'">
+                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+            <th (click)="sort('humedad')" class="sortable">
+              Humedad (%)
+              <span class="sort-arrow" [class.active]="sortField === 'humedad'">
+                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+            <th (click)="sort('presion')" class="sortable">
+              Presión (hPa)
+              <span class="sort-arrow" [class.active]="sortField === 'presion'">
+                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+            <th (click)="sort('fecha')" class="sortable">
+              Fecha
+              <span class="sort-arrow" [class.active]="sortField === 'fecha'">
+                {{ sortDirection === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of filteredData" class="table-row">
+            <td>{{ data.id }}</td>
+            <td>
+              <span class="temperature-value" [class.hot]="data.temperatura > 25" [class.cold]="data.temperatura < 20">
+                {{ data.temperatura }}°C
+              </span>
+            </td>
+            <td>
+              <div class="humidity-container">
+                <span>{{ data.humedad }}%</span>
+                <div class="humidity-bar">
+                  <div class="humidity-fill" [style.width.%]="data.humedad"></div>
+                </div>
+              </div>
+            </td>
+            <td>{{ data.presion }} hPa</td>
+            <td>{{ data.fecha | date:'dd/MM/yyyy' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-container">
+      <button 
+        class="pagination-btn" 
+        (click)="previousPage()" 
+        [disabled]="currentPage === 0">
+        ← Anterior
+      </button>
+      <span class="pagination-info">
+        Página {{ currentPage + 1 }} de {{ totalPages }}
+      </span>
+      <button 
+        class="pagination-btn" 
+        (click)="nextPage()" 
+        [disabled]="currentPage >= totalPages - 1">
+        Siguiente →
+      </button>
+    </div>
+
+    <div class="table-footer" *ngIf="filteredData.length === 0">
+      <p>No se encontraron datos.</p>
+    </div>
+  </div>
+</div>
